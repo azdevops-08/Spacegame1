@@ -2,7 +2,7 @@ trigger:
 - '*'
 
 pool:
-  vmImage: 'ubuntu-latestt'
+  vmImage: 'ubuntu-latest'
   demands:
   - npm
 
