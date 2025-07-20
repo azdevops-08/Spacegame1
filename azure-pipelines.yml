@@ -16,8 +16,7 @@ steps:
 
 - task: Npm@1
   displayName: 'Run npm install'
-  inputs:
-    arguments: '--loglevel silly'
+  inputs:    
     verbose: false
     
 
