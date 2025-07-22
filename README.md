@@ -1,3 +1,4 @@
+[![Build Status](https://dev.azure.com/nnkhanh11197/Space%20Game%20-%20web%20-%20Tests/_apis/build/status%2FkhanhLovehang.mslearn-tailspin-spacegame-web?branchName=failed-test)](https://dev.azure.com/nnkhanh11197/Space%20Game%20-%20web%20-%20Tests/_build/latest?definitionId=6&branchName=failed-test)
 
 # Contributing
 
