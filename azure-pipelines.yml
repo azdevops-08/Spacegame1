@@ -2,7 +2,7 @@ trigger:
 - '*'
 
 pool:
-  name: Default  # Replace with your actual self-hosted agent pool name
+  name: 'Default'  # Self-hosted agent pool
   demands:
   - npm
 
@@ -25,7 +25,7 @@ steps:
 - script: './node_modules/.bin/node-sass $(wwwrootDir) --output $(wwwrootDir)'
   displayName: 'Compile Sass assets'
 
-- task: Gulp@1
+- script: './node_modules/.bin/gulp'
   displayName: 'Run gulp tasks'
 
 - script: 'echo "$(Build.DefinitionName), $(Build.BuildId), $(Build.BuildNumber)" > buildinfo.txt'
@@ -45,7 +45,8 @@ steps:
     arguments: '--no-restore --configuration $(buildConfiguration)'
     projects: '**/*.csproj'
 
-- 'Publish the project - $(buildConfiguration)'
+- task: DotNetCoreCLI@2
+  displayName: 'Publish the project - $(buildConfiguration)'
   inputs:
     command: 'publish'
     projects: '**/*.csproj'
