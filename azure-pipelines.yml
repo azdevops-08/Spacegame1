@@ -2,7 +2,7 @@ trigger:
 - '*'
 
 pool:
-  name: 'YourSelfHostedAgentPoolName'  # Replace with your actual self-hosted agent pool name
+  name: 'Default'  # Self-hosted agent pool
   demands:
   - npm
 
@@ -45,7 +45,8 @@ steps:
     arguments: '--no-restore --configuration $(buildConfiguration)'
     projects: '**/*.csproj'
 
-- 'Publish the project - $(buildConfiguration)'
+- task: DotNetCoreCLI@2
+  displayName: 'Publish the project - $(buildConfiguration)'
   inputs:
     command: 'publish'
     projects: '**/*.csproj'
