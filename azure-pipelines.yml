@@ -2,7 +2,7 @@ trigger:
 - '*'
 
 pool:
-  name: 'Default' 
+  name: 'YourSelfHostedAgentPoolName'  # Replace with your actual self-hosted agent pool name
   demands:
   - npm
 
@@ -29,7 +29,7 @@ steps:
   displayName: 'Run gulp tasks'
 
 - script: 'echo "$(Build.DefinitionName), $(Build.BuildId), $(Build.BuildNumber)" > buildinfo.txt'
- : 'Write build info'
+  displayName: 'Write build info'
   workingDirectory: $(wwwrootDir)
 
 - task: DotNetCoreCLI@2
@@ -45,9 +45,9 @@ steps:
     arguments: '--no-restore --configuration $(buildConfiguration)'
     projects: '**/*.csproj'
 
-- task: DotNetCoreCLI@2
-  displayName: 'Publish the project - $(buildConfiguration)'
-  'publish'
+- 'Publish the project - $(buildConfiguration)'
+  inputs:
+    command: 'publish'
     projects: '**/*.csproj'
     publishWebProjects: false
     arguments: '--no-build --configuration $(buildConfiguration) --output $(Build.ArtifactStagingDirectory)/$(buildConfiguration)'
