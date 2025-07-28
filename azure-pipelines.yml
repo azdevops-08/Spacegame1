@@ -2,14 +2,15 @@ trigger:
   - "*"
 
 pool:
-  vmImage: "ubuntu-20.04"
-  demands:
-    - npm
+  vmImage: "ubuntu-latest" # Changed from 'ubuntu-20.04' to 'ubuntu-latest'
+  # Remove the 'demands' section completely for now
+  # demands:
+  # - npm
 
 variables:
   buildConfiguration: "Release"
   wwwrootDir: "Tailspin.SpaceGame.Web/wwwroot"
-  dotnetSdkVersion: "6.x" # NOTE: We might need to change this back to '8.x' later if you get the .NET 8.0 error again.
+  dotnetSdkVersion: "6.x"
 
 steps:
   - task: UseDotNet@2
