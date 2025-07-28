@@ -1,4 +1,4 @@
-
+[![Build Status](https://dev.azure.com/cyruswesleymera/NewDemo/_apis/build/status%2Fcyrswsly4.mslearn-tailspin-spacegame-web?branchName=feature%2Fhome-page-text)](https://dev.azure.com/cyruswesleymera/NewDemo/_build/latest?definitionId=3&branchName=feature%2Fhome-page-text)
 # Contributing
 
 This project welcomes contributions and suggestions.  Most contributions require you to agree to a
