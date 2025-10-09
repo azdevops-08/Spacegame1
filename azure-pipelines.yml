@@ -1,2 +1,55 @@
-pool:
-  vmImage: 'ubuntu-22.04'
+trigger:
+- main
+
+stages:
+- stage: Build
+  displayName: 'Build Stage'
+  jobs:
+  - job: BuildJob
+    displayName: 'Build Job'
+    pool:
+      vmImage: 'ubuntu-22.04'
+    steps:
+    - task: Npm@1
+      displayName: 'Install Node.js packages'
+      inputs:
+        workingDir: 'Tailspin.SpaceGame.Web'
+        command: 'install'
+
+    - task: CmdLine@2
+      displayName: 'Compile Sass files'
+      inputs:
+        script: 'node-sass Tailspin.SpaceGame.Web/wwwroot'
+
+    - task: Gulp@1
+      displayName: 'Minify JavaScript and CSS'
+      inputs:
+        workingFolder: 'Tailspin.SpaceGame.Web'
+
+    - task: CmdLine@2
+      displayName: 'Write build date'
+      inputs:
+        script: 'echo $(date) > Tailspin.SpaceGame.Web/wwwroot/buildinfo.txt'
+
+    - task: DotNetCoreCLI@2
+      displayName: 'Restore .NET dependencies'
+      inputs:
+        command: 'restore'
+        projects: '**/*.csproj'
+
+    - task: DotNetCoreCLI@2
+      displayName: 'Build .NET app'
+      inputs:
+        command: 'build'
+        arguments: '--configuration Release'
+        projects: '**/*.csproj'
+
+    - task: DotNetCoreCLI@2
+      displayName: 'Publish .NET app'
+      inputs:
+        command: 'publish'
+        arguments: '--configuration Release --output $(Build.ArtifactStagingDirectory)'
+        projects: '**/*.csproj'
+
+    - publish: $(Build.ArtifactStagingDirectory)
+      artifact: drop
