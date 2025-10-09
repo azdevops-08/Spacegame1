@@ -1,55 +1,59 @@
 trigger:
-- main
+- '*'
 
-stages:
-- stage: Build
-  displayName: 'Build Stage'
-  jobs:
-  - job: BuildJob
-    displayName: 'Build Job'
-    pool:
-      vmImage: 'ubuntu-22.04'
-    steps:
-    - task: Npm@1
-      displayName: 'Install Node.js packages'
-      inputs:
-        workingDir: 'Tailspin.SpaceGame.Web'
-        command: 'install'
+pool:
+  vmImage: 'ubuntu-20.04'
+  demands:
+  - npm
 
-    - task: CmdLine@2
-      displayName: 'Compile Sass files'
-      inputs:
-        script: 'node-sass Tailspin.SpaceGame.Web/wwwroot'
+variables:
+  buildConfiguration: 'Release'
+  wwwrootDir: 'Tailspin.SpaceGame.Web/wwwroot'
+  dotnetSdkVersion: '6.x'
 
-    - task: Gulp@1
-      displayName: 'Minify JavaScript and CSS'
-      inputs:
-        workingFolder: 'Tailspin.SpaceGame.Web'
+steps:
+- task: UseDotNet@2
+  displayName: 'Use .NET SDK $(dotnetSdkVersion)'
+  inputs:
+    version: '$(dotnetSdkVersion)'
 
-    - task: CmdLine@2
-      displayName: 'Write build date'
-      inputs:
-        script: 'echo $(date) > Tailspin.SpaceGame.Web/wwwroot/buildinfo.txt'
+- task: Npm@1
+  displayName: 'Run npm install'
+  inputs:
+    verbose: false
 
-    - task: DotNetCoreCLI@2
-      displayName: 'Restore .NET dependencies'
-      inputs:
-        command: 'restore'
-        projects: '**/*.csproj'
+- script: './node_modules/.bin/node-sass $(wwwrootDir) --output $(wwwrootDir)'
+  displayName: 'Compile Sass assets'
 
-    - task: DotNetCoreCLI@2
-      displayName: 'Build .NET app'
-      inputs:
-        command: 'build'
-        arguments: '--configuration Release'
-        projects: '**/*.csproj'
+- task: gulp@1
+  displayName: 'Run gulp tasks'
 
-    - task: DotNetCoreCLI@2
-      displayName: 'Publish .NET app'
-      inputs:
-        command: 'publish'
-        arguments: '--configuration Release --output $(Build.ArtifactStagingDirectory)'
-        projects: '**/*.csproj'
+- script: 'echo "$(Build.DefinitionName), $(Build.BuildId), $(Build.BuildNumber)" > buildinfo.txt'
+  displayName: 'Write build info'
+  workingDirectory: $(wwwrootDir)
 
-    - publish: $(Build.ArtifactStagingDirectory)
-      artifact: drop
+- task: DotNetCoreCLI@2
+  displayName: 'Restore project dependencies'
+  inputs:
+    command: 'restore'
+    projects: '**/*.csproj'
+
+- task: DotNetCoreCLI@2
+  displayName: 'Build the project - $(buildConfiguration)'
+  inputs:
+    command: 'build'
+    arguments: '--no-restore --configuration $(buildConfiguration)'
+    projects: '**/*.csproj'
+
+- task: DotNetCoreCLI@2
+  displayName: 'Publish the project - $(buildConfiguration)'
+  inputs:
+    command: 'publish'
+    projects: '**/*.csproj'
+    publishWebProjects: false
+    arguments: '--no-build --configuration $(buildConfiguration) --output $(Build.ArtifactStagingDirectory)/$(buildConfiguration)'
+    zipAfterPublish: true
+
+- task: PublishBuildArtifacts@1
+  displayName: 'Publish Artifact: drop'
+  condition: succeeded()
