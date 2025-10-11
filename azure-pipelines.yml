@@ -1,3 +1,71 @@
-pool: MyAgentPool
+trigger:
+- '*'
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+variables:
+  buildConfiguration: 'Release'
+
 steps:
-- bash: echo hello world
+# Use .NET SDK 8.x
+- task: UseDotNet@2
+  displayName: 'Use .NET SDK 8.x'
+  inputs:
+    packageType: sdk
+    version: '8.x'
+
+# Install Node 16 (node-sass doesn’t support Node 18+ or 20+)
+- task: NodeTool@0
+  displayName: 'Use Node.js 16.x'
+  inputs:
+    versionSpec: '16.x'
+
+# Install Node.js dependencies
+- task: Npm@1
+  displayName: 'Run npm install'
+  inputs:
+    verbose: false
+
+# Compile SCSS to CSS
+- script: './node_modules/.bin/node-sass Tailspin.SpaceGame.Web/wwwroot --output Tailspin.SpaceGame.Web/wwwroot'
+  displayName: 'Compile Sass assets'
+
+# Run gulp tasks
+- task: Gulp@1
+  displayName: 'Run gulp tasks'
+
+# Write build metadata
+- script: 'echo "$(Build.DefinitionName), $(Build.BuildId), $(Build.BuildNumber)" > buildinfo.txt'
+  displayName: 'Write build info'
+  workingDirectory: Tailspin.SpaceGame.Web/wwwroot
+
+# Restore .NET project dependencies
+- task: DotNetCoreCLI@2
+  displayName: 'Restore .NET project dependencies'
+  inputs:
+    command: 'restore'
+    projects: '**/*.csproj'
+
+# Build the project
+- task: DotNetCoreCLI@2
+  displayName: 'Build the project - $(buildConfiguration)'
+  inputs:
+    command: 'build'
+    arguments: '--no-restore --configuration $(buildConfiguration)'
+    projects: '**/*.csproj'
+
+# Publish the project
+- task: DotNetCoreCLI@2
+  displayName: 'Publish the project - $(buildConfiguration)'
+  inputs:
+    command: 'publish'
+    projects: '**/*.csproj'
+    publishWebProjects: false
+    arguments: '--no-build --configuration $(buildConfiguration) --output $(Build.ArtifactStagingDirectory)/$(buildConfiguration)'
+    zipAfterPublish: true
+
+# Publish artifact
+- task: PublishBuildArtifacts@1
+  displayName: 'Publish Artifact: drop'
+  condition: succeeded()
