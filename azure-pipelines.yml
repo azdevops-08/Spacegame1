@@ -2,7 +2,7 @@ trigger:
 - main
 
 pool:
-  name: davinceleecode-remote-agent  # 👈 your self-hosted agent pool
+  name: davinceleecode-remote-agent  # 👈 use your own pool name
 
 variables:
   buildConfiguration: 'Release'
