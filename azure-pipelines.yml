@@ -1,15 +1,28 @@
 trigger:
-- main
+  - main
 
 pool:
-  name: davinceleecode-remote-agent  # 👈 use your own pool name
+  name: "davinceleecode-remote-agent" # your self-hosted pool name
 
 variables:
-  buildConfiguration: 'Release'
+  buildConfiguration: "Release"
 
 steps:
-- checkout: self
-- script: dotnet --info
-  displayName: 'Verify dotnet on agent'
-- script: dotnet build --configuration $(buildConfiguration)
-  displayName: 'dotnet build $(buildConfiguration)'
+  - task: UseDotNet@2
+    displayName: "Use .NET SDK 8.x"
+    inputs:
+      packageType: sdk
+      version: "8.x"
+
+  - task: DotNetCoreCLI@2
+    displayName: "Restore dependencies"
+    inputs:
+      command: "restore"
+      projects: "**/*.csproj"
+
+  - task: DotNetCoreCLI@2
+    displayName: "Build the project"
+    inputs:
+      command: "build"
+      arguments: "--no-restore --configuration $(buildConfiguration)"
+      projects: "**/*.csproj"
