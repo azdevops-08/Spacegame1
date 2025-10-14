@@ -23,22 +23,15 @@ steps:
       command: "restore"
       projects: "**/*.csproj"
 
-  # 3️⃣ Build the project
-  - task: DotNetCoreCLI@2
-    displayName: "Build the project - $(buildConfiguration)"
-    inputs:
-      command: "build"
-      arguments: "--no-restore --configuration $(buildConfiguration)"
-      projects: "**/*.csproj"
+  # 3️⃣ Build and Publish Debug
+  - template: template/build.yml
+    parameters:
+      buildConfiguration: "Debug"
 
-  # 4️⃣ Publish the project (zip it for deployment)
-  - task: DotNetCoreCLI@2
-    displayName: "Publish the project - $(buildConfiguration)"
-    inputs:
-      command: "publish"
-      publishWebProjects: true
-      arguments: "--no-build --configuration $(buildConfiguration) --output $(Build.ArtifactStagingDirectory)/Release"
-      zipAfterPublish: true
+  # 4️⃣ Build & Publish Release
+  - template: templates/build.yml
+    parameters:
+      buildConfiguration: "Release"
 
   # 5️⃣ Upload the artifact to Azure DevOps
   - task: PublishBuildArtifacts@1
