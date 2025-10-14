@@ -24,7 +24,7 @@ steps:
       projects: "**/*.csproj"
 
   # 3️⃣ Build and Publish Debug
-  - template: template/build.yml
+  - template: templates/build.yml
     parameters:
       buildConfiguration: "Debug"
 
