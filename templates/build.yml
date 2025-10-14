@@ -1,0 +1,20 @@
+parameters:
+  buildConfiguration: "Release"
+
+steps:
+  # Build project
+  - task: DotNetCoreCLI@2
+    displayName: "Build the project - ${{ parameters.buildConfiguration }}"
+    inputs:
+      command: "build"
+      arguments: "--no-restore --configuration ${{ parameters.buildConfiguration }}"
+      projects: "**/*.csproj"
+
+  # Publish project
+  - task: DotNetCoreCLI@2
+    displayName: "Publish the project - ${{ parameters.buildConfiguration }}"
+    inputs:
+      command: "publish"
+      publishWebProjects: true
+      arguments: "--no-build --configuration ${{ parameters.buildConfiguration }} --output $(Build.ArtifactStagingDirectory)/${{ parameters.buildConfiguration }}"
+      zipAfterPublish: true
