@@ -2,48 +2,52 @@ trigger:
   - "*"
 
 pool:
-  name: "davinceleecode-remote-agent" # your self-hosted agent pool
+  name: "davinceleecode-remote-agent"
 
 variables:
   buildConfiguration: "Release"
   dotnetSdkVersion: "8.x"
 
 steps:
-  # 1️⃣ Install .NET SDK 8.x
   - task: UseDotNet@2
     displayName: "Use .NET SDK $(dotnetSdkVersion)"
     inputs:
       packageType: sdk
       version: "$(dotnetSdkVersion)"
 
-  # 2️⃣ Restore dependencies
   - task: DotNetCoreCLI@2
-    displayName: "Restore project dependencies"
+    displayName: "Restore dependencies"
     inputs:
       command: "restore"
       projects: "**/*.csproj"
 
-  # 3️⃣ Build Debug (optional, can be skipped if testing Release)
-  - template: templates/build.yml
-    parameters:
-      buildConfiguration: "Debug"
+  - task: DotNetCoreCLI@2
+    displayName: "Build (Debug)"
+    inputs:
+      command: "build"
+      projects: "**/*.csproj"
+      arguments: "--configuration Debug"
 
-  # 4️⃣ Build Release (required before testing)
-  - template: templates/build.yml
-    parameters:
-      buildConfiguration: "Release"
+  - script: |
+      echo "Listing csproj files..."
+      dir /s /b *.csproj
+    displayName: "List all csproj files"
 
-  # 5️⃣ Run unit tests
   - task: DotNetCoreCLI@2
     displayName: "Run unit tests - $(buildConfiguration)"
     inputs:
       command: "test"
-      # Use a wildcard so Azure DevOps finds the test project no matter the folder structure
-      projects: "**/Tailspin.SpaceGame.Web.Tests.csproj"
-      arguments: "--configuration $(buildConfiguration) --no-build"
+      projects: "**/*Tests.csproj"
+      arguments: "--no-build --configuration $(buildConfiguration)"
       publishTestResults: true
 
-  # 6️⃣ Upload the artifact to Azure DevOps
+  - task: DotNetCoreCLI@2
+    displayName: "Build (Release)"
+    inputs:
+      command: "build"
+      projects: "**/*.csproj"
+      arguments: "--configuration Release"
+
   - task: PublishBuildArtifacts@1
     displayName: "Publish Artifact: drop"
     inputs:
