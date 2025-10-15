@@ -1,3 +1,4 @@
+[![Build Status](https://dev.azure.com/vincentleecflores/AzureDevOpsUpskilling/_apis/build/status%2Fdavinceleecode.mslearn-tailspin-spacegame-web-CodeWorkFlow?branchName=main)](https://dev.azure.com/vincentleecflores/AzureDevOpsUpskilling/_build/latest?definitionId=2&branchName=main)
 
 # Contributing
 
@@ -63,3 +64,4 @@ Privacy information can be found at https://privacy.microsoft.com/en-us/
 
 Microsoft and any contributors reserve all other rights, whether under their respective copyrights, patents,
 or trademarks, whether by implication, estoppel or otherwise.
+

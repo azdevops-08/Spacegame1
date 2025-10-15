@@ -1,0 +1,56 @@
+trigger:
+  - "*"
+
+pool:
+  name: "davinceleecode-remote-agent"
+
+variables:
+  buildConfiguration: "Release"
+  dotnetSdkVersion: "8.x"
+
+steps:
+  - task: UseDotNet@2
+    displayName: "Use .NET SDK $(dotnetSdkVersion)"
+    inputs:
+      packageType: sdk
+      version: "$(dotnetSdkVersion)"
+
+  - task: DotNetCoreCLI@2
+    displayName: "Restore dependencies"
+    inputs:
+      command: "restore"
+      projects: "**/*.csproj"
+
+  - task: DotNetCoreCLI@2
+    displayName: "Build (Debug)"
+    inputs:
+      command: "build"
+      projects: "**/*.csproj"
+      arguments: "--configuration Debug"
+
+  - script: |
+      echo "Listing csproj files..."
+      dir /s /b *.csproj
+    displayName: "List all csproj files"
+
+  - task: DotNetCoreCLI@2
+    displayName: "Run unit tests - $(buildConfiguration)"
+    inputs:
+      command: "test"
+      projects: "**/*Tests.csproj"
+      arguments: "--no-build --configuration $(buildConfiguration)"
+      publishTestResults: true
+
+  - task: DotNetCoreCLI@2
+    displayName: "Build (Release)"
+    inputs:
+      command: "build"
+      projects: "**/*.csproj"
+      arguments: "--configuration Release"
+
+  - task: PublishBuildArtifacts@1
+    displayName: "Publish Artifact: drop"
+    inputs:
+      PathtoPublish: "$(Build.ArtifactStagingDirectory)"
+      ArtifactName: "drop"
+    condition: succeeded()
