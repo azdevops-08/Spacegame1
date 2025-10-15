@@ -23,25 +23,27 @@ steps:
       command: "restore"
       projects: "**/*.csproj"
 
-  # 3️⃣ Build and Publish Debug
+  # 3️⃣ Build Debug (optional, can be skipped if testing Release)
   - template: templates/build.yml
     parameters:
       buildConfiguration: "Debug"
 
-  - task: DotNetCoreCLI@2
-    displayName: "Run unit tests - $(buildConfiguration)"
-    inputs:
-      command: "test"
-      projects: "Tailspin.SpaceGame.Web.Tests/Tailspin.SpaceGame.Web.Tests.csproj"
-      arguments: "--no-build --configuration $(buildConfiguration)"
-      publishTestResults: true
-
-  # 4️⃣ Build & Publish Release
+  # 4️⃣ Build Release (required before testing)
   - template: templates/build.yml
     parameters:
       buildConfiguration: "Release"
 
-  # 5️⃣ Upload the artifact to Azure DevOps
+  # 5️⃣ Run unit tests
+  - task: DotNetCoreCLI@2
+    displayName: "Run unit tests - $(buildConfiguration)"
+    inputs:
+      command: "test"
+      # Use a wildcard so Azure DevOps finds the test project no matter the folder structure
+      projects: "**/Tailspin.SpaceGame.Web.Tests.csproj"
+      arguments: "--configuration $(buildConfiguration) --no-build"
+      publishTestResults: true
+
+  # 6️⃣ Upload the artifact to Azure DevOps
   - task: PublishBuildArtifacts@1
     displayName: "Publish Artifact: drop"
     inputs:
